@@ -200,14 +200,14 @@ def main() -> None:
   </ol>
   <h3>Step 2 — Bootstrap in Standalone Mode (Recommended First Run)</h3>
   <pre>cd n8n-it-onboarding
-pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1 -Mode standalone</pre>
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\\bootstrap.ps1 -Mode standalone</pre>
   <p>The bootstrap script automatically generates a cryptographic <code>.env</code> (40–64 hex chars per secret), builds <code>it-onboarding-hub</code>, starts all 4 containers, initializes the n8n owner account, imports workflows <code>01</code>–<code>03</code>, and activates all webhooks.</p>
   <h3>Step 3 — Verify Live Stack on Windows 10/11</h3>
-  <pre>pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1</pre>
+  <pre>pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\\verify.ps1</pre>
   <p>Expected result: <code>verify.ps1 summary: PASS=9 FAIL=0 (total=9)</code>.</p>
   <h3>Alternative: Attach Mode (Reuse Project 1 Self-Hosted n8n)</h3>
   <p>To save ~497 MiB RAM by reusing your existing Project 1 n8n container at <code>https://localhost:8443</code>:</p>
-  <pre>pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1 -Mode attach</pre>
+  <pre>pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\\bootstrap.ps1 -Mode attach</pre>
   <p>Attach mode skips <code>onboard-n8n</code> and bridges your existing <code>n8n</code> container onto <code>onboard_net</code> via <code>docker network connect onboard_net n8n</code>. Import the 3 JSON files from <code>workflows/</code> into Project 1 n8n and set <code>ONBOARD_API_TOKEN</code> in its environment.</p>
   <h3>Step 4 — Open Local UIs &amp; Clean Teardown</h3>
   <ul>
