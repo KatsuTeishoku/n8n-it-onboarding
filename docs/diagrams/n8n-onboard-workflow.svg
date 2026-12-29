@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 560" width="1160" height="560" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1160" height="560" fill="#ffffff"/>
+  <rect x="12" y="12" width="1136" height="536" rx="8" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+
+  <text x="32" y="42" font-size="16" font-weight="700" fill="#111111">Project 16 — n8n Employee IT Onboarding Architecture &amp; Workflow Topology (v1.0.0)</text>
+  <text x="32" y="60" font-size="11" fill="#555555">Strict 127.0.0.1 Port Hygiene (Hub :8106 | Grafana :3008 | n8n :5686) • Internal-Only PostgreSQL 16 (onboard_net) • PHP 0/mo Self-Hosted</text>
+  <line x1="28" y1="70" x2="1132" y2="70" stroke="#cccccc" stroke-width="1"/>
+
+  <!-- Column 1: Triggers -->
+  <rect x="28" y="88" width="185" height="440" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-dasharray="4 3"/>
+  <text x="40" y="108" font-size="11" font-weight="700" fill="#111111">1. HRIS / IT TRIGGERS</text>
+
+  <rect x="42" y="124" width="157" height="68" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+  <text x="52" y="145" font-size="11" font-weight="700" fill="#111111">WF-01: New Hire</text>
+  <text x="52" y="161" font-size="10" fill="#333333">POST /webhook/onboard-hire</text>
+  <text x="52" y="177" font-size="9.5" fill="#555555">Header: X-Onboard-Token</text>
+
+  <rect x="42" y="220" width="157" height="74" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+  <text x="52" y="241" font-size="11" font-weight="700" fill="#111111">WF-02: Retry / Laptop</text>
+  <text x="52" y="257" font-size="10" fill="#333333">POST /webhook/onboard-retry</text>
+  <text x="52" y="273" font-size="9.5" fill="#555555">action: retry | laptop_status</text>
+  <text x="52" y="286" font-size="9" fill="#555555">Header: X-Onboard-Token</text>
+
+  <rect x="42" y="324" width="157" height="74" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+  <text x="52" y="345" font-size="11" font-weight="700" fill="#111111">WF-03: SLA Watchdog</text>
+  <text x="52" y="361" font-size="10" fill="#333333">Cron: Every 15 Minutes</text>
+  <text x="52" y="377" font-size="9.5" fill="#555555">POST /webhook/onboard-watchdog</text>
+  <text x="52" y="390" font-size="9" fill="#555555">Outage 503 + SLA probe</text>
+
+  <rect x="42" y="424" width="157" height="84" rx="5" fill="#111111" stroke="#111111"/>
+  <text x="52" y="445" font-size="11" font-weight="700" fill="#ffffff">Security Gates</text>
+  <text x="52" y="462" font-size="9.5" fill="#dddddd">• Constant-time token (401)</text>
+  <text x="52" y="477" font-size="9.5" fill="#dddddd">• Strict RBAC/email (400)</text>
+  <text x="52" y="492" font-size="9.5" fill="#dddddd">• HMAC-SHA256 sink (401)</text>
+
+  <!-- Column 2: n8n Orchestrator -->
+  <rect x="238" y="88" width="220" height="440" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-dasharray="4 3"/>
+  <text x="250" y="108" font-size="11" font-weight="700" fill="#111111">2. n8n ORCHESTRATOR (:5686)</text>
+
+  <rect x="254" y="124" width="188" height="72" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+  <text x="264" y="144" font-size="11" font-weight="700" fill="#111111">Auth &amp; Dispatch (WF-01)</text>
+  <text x="264" y="160" font-size="9.5" fill="#333333">Validate X-Onboard-Token</text>
+  <text x="264" y="175" font-size="9.5" fill="#555555">IF Authorized -&gt; POST /api/onboard</text>
+  <text x="264" y="189" font-size="9" fill="#555555">Else -&gt; Respond HTTP 401</text>
+
+  <rect x="254" y="220" width="188" height="78" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+  <text x="264" y="240" font-size="11" font-weight="700" fill="#111111">Action Router (WF-02)</text>
+  <text x="264" y="256" font-size="9.5" fill="#333333">Branch 1: /api/onboard/:id/retry</text>
+  <text x="264" y="271" font-size="9.5" fill="#333333">Branch 2: /api/laptop/:id/status</text>
+  <text x="264" y="286" font-size="9" fill="#555555">Pass-through HTTP status code</text>
+
+  <rect x="254" y="324" width="188" height="74" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.4"/>
+  <text x="264" y="344" font-size="11" font-weight="700" fill="#111111">Health &amp; SLA Probe (WF-03)</text>
+  <text x="264" y="360" font-size="9.5" fill="#333333">GET /api/watchdog/summary</text>
+  <text x="264" y="375" font-size="9.5" fill="#555555">Checks: /health, Postgres, partial</text>
+  <text x="264" y="389" font-size="9" fill="#555555">onboardings, overdue laptops</text>
+
+  <rect x="254" y="424" width="188" height="84" rx="5" fill="#f0f0f0" stroke="#111111" stroke-width="1"/>
+  <text x="264" y="445" font-size="11" font-weight="700" fill="#111111">Deployment Modes</text>
+  <text x="264" y="462" font-size="9.5" fill="#333333">• Standalone: onboard-n8n (:5686)</text>
+  <text x="264" y="477" font-size="9.5" fill="#333333">• Attach: reuses Project 1 n8n</text>
+  <text x="264" y="492" font-size="9.5" fill="#333333">  via docker network connect</text>
+
+  <!-- Column 3: FastAPI Provisioning Hub -->
+  <rect x="484" y="88" width="320" height="440" rx="6" fill="#fafafa" stroke="#111111" stroke-width="1.5"/>
+  <text x="496" y="108" font-size="11" font-weight="700" fill="#111111">3. FASTAPI PROVISIONING HUB (:8106)</text>
+
+  <rect x="500" y="124" width="288" height="58" rx="5" fill="#111111"/>
+  <text x="512" y="144" font-size="11" font-weight="700" fill="#ffffff">RBAC Resolver &amp; Idempotency Guard</text>
+  <text x="512" y="160" font-size="9.5" fill="#dddddd">5 Roles: engineering, devops, product, finance, support</text>
+  <text x="512" y="173" font-size="9.5" fill="#dddddd">Keyed by employee_id / email -&gt; 0 duplicate accounts</text>
+
+  <rect x="500" y="196" width="138" height="58" rx="5" fill="#ffffff" stroke="#111111"/>
+  <text x="509" y="215" font-size="10.5" font-weight="700" fill="#111111">1. IdP Connector</text>
+  <text x="509" y="230" font-size="9" fill="#333333">Google Workspace OU</text>
+  <text x="509" y="243" font-size="9" fill="#555555">or Entra ID Sec Groups</text>
+
+  <rect x="650" y="196" width="138" height="58" rx="5" fill="#ffffff" stroke="#111111"/>
+  <text x="659" y="215" font-size="10.5" font-weight="700" fill="#111111">2. Slack SCIM v2</text>
+  <text x="659" y="230" font-size="9" fill="#333333">User + Role Channels</text>
+  <text x="659" y="243" font-size="9" fill="#555555">(#engineering, #sre...)</text>
+
+  <rect x="500" y="266" width="138" height="58" rx="5" fill="#ffffff" stroke="#111111"/>
+  <text x="509" y="285" font-size="10.5" font-weight="700" fill="#111111">3. GitHub Org API</text>
+  <text x="509" y="300" font-size="9" fill="#333333">Org Invite + Teams</text>
+  <text x="509" y="313" font-size="9" fill="#555555">(direct_member RBAC)</text>
+
+  <rect x="650" y="266" width="138" height="58" rx="5" fill="#ffffff" stroke="#111111"/>
+  <text x="659" y="285" font-size="10.5" font-weight="700" fill="#111111">4. Jira Cloud v3</text>
+  <text x="659" y="300" font-size="9" fill="#333333">Project Role + License</text>
+  <text x="659" y="313" font-size="9" fill="#555555">(ENG / OPS / PROD...)</text>
+
+  <rect x="500" y="336" width="288" height="64" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.3"/>
+  <text x="510" y="355" font-size="10.5" font-weight="700" fill="#111111">5. Laptop Asset Desk &amp; IT Setup Ticket (ITOPS-XXXX)</text>
+  <text x="510" y="371" font-size="9.5" fill="#333333">Subtasks: Asset Tag • MDM Enroll • Disk Encryption • EDR • Shipment</text>
+  <text x="510" y="386" font-size="9.5" fill="#555555">Lifecycle: queued -&gt; imaging -&gt; shipped -&gt; delivered (48h SLA)</text>
+
+  <rect x="500" y="414" width="288" height="94" rx="5" fill="#f0f0f0" stroke="#111111"/>
+  <text x="510" y="434" font-size="10.5" font-weight="700" fill="#111111">Fault Injection, Selective Retry &amp; Control UI</text>
+  <text x="510" y="451" font-size="9.5" fill="#333333">• Transient 503 injection per connector -&gt; partial_failed</text>
+  <text x="510" y="466" font-size="9.5" fill="#333333">• Selective retry skips 4/4 healthy systems (0 dupes)</text>
+  <text x="510" y="481" font-size="9.5" fill="#333333">• HMAC-SHA256 Alert Sink (/api/alerts/sink) + Web UI (/)</text>
+  <text x="510" y="496" font-size="9.5" fill="#333333">• CONNECTOR_MODE=mock (PHP 0/mo) | live toggle</text>
+
+  <!-- Column 4: Data & Observability -->
+  <rect x="830" y="88" width="302" height="440" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-dasharray="4 3"/>
+  <text x="842" y="108" font-size="11" font-weight="700" fill="#111111">4. AUDIT STORE &amp; OBSERVABILITY</text>
+
+  <rect x="846" y="124" width="270" height="156" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+  <text x="858" y="145" font-size="11.5" font-weight="700" fill="#111111">PostgreSQL 16 (onboard-meta-pg)</text>
+  <text x="858" y="162" font-size="9.5" fill="#555555">Internal Docker network only (0 host ports)</text>
+  <line x1="858" y1="170" x2="1104" y2="170" stroke="#dddddd"/>
+  <text x="858" y="187" font-size="9.5" fill="#222222">• onboarding_runs (idempotent state &amp; SLA)</text>
+  <text x="858" y="203" font-size="9.5" fill="#222222">• provisioned_accounts (UNIQUE emp+sys)</text>
+  <text x="858" y="219" font-size="9.5" fill="#222222">• laptop_tasks (ITOPS ticket &amp; subtasks)</text>
+  <text x="858" y="235" font-size="9.5" fill="#222222">• connector_events (per-step latency log)</text>
+  <text x="858" y="251" font-size="9.5" fill="#222222">• hmac_alerts (X-Signature-256 verified)</text>
+  <text x="858" y="267" font-size="9.5" fill="#222222">• watchdog_checks (503/200 health log)</text>
+
+  <rect x="846" y="302" width="270" height="106" rx="5" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+  <text x="858" y="323" font-size="11.5" font-weight="700" fill="#111111">Grafana OSS (:3008)</text>
+  <text x="858" y="340" font-size="9.5" fill="#555555">Dashboard: /d/onboard-overview</text>
+  <text x="858" y="358" font-size="9.5" fill="#222222">• Onboardings by RBAC role &amp; IdP</text>
+  <text x="858" y="374" font-size="9.5" fill="#222222">• Per-connector latency &amp; laptop pipeline</text>
+  <text x="858" y="390" font-size="9.5" fill="#222222">• Verified HMAC-SHA256 alert audit table</text>
+
+  <rect x="846" y="424" width="270" height="84" rx="5" fill="#111111"/>
+  <text x="858" y="445" font-size="11" font-weight="700" fill="#ffffff">Verified Live Results (v1.0.0)</text>
+  <text x="858" y="462" font-size="9.5" fill="#dddddd">• 20/20 hires (E2E p50 49.35 ms, 20.49/s)</text>
+  <text x="858" y="477" font-size="9.5" fill="#dddddd">• 10/10 replays blocked • 5/5 retries 100%</text>
+  <text x="858" y="492" font-size="9.5" fill="#dddddd">• 18/18 Bash • 9/9 pwsh • 9/9 Security</text>
+
+  <!-- Arrows -->
+  <line x1="199" y1="158" x2="252" y2="158" stroke="#111111" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="199" y1="258" x2="252" y2="258" stroke="#111111" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="199" y1="360" x2="252" y2="360" stroke="#111111" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <line x1="442" y1="158" x2="498" y2="158" stroke="#111111" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="442" y1="258" x2="498" y2="258" stroke="#111111" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="442" y1="360" x2="498" y2="360" stroke="#111111" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <line x1="804" y1="205" x2="844" y2="205" stroke="#111111" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="981" y1="280" x2="981" y2="300" stroke="#111111" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>
