@@ -1,0 +1,145 @@
+name: n8n-it-onboarding
+
+services:
+  onboard-meta-pg:
+    image: postgres:16-alpine
+    container_name: onboard-meta-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${META_PG_DB:-onboard_meta}
+      POSTGRES_USER: ${META_PG_USER:-onboard_admin}
+      POSTGRES_PASSWORD: ${META_PG_PASSWORD:?META_PG_PASSWORD is required}
+      TZ: ${TZ:-Asia/Manila}
+    volumes:
+      - onboard_pg_data:/var/lib/postgresql/data
+      - ./postgres/meta-init.sql:/docker-entrypoint-initdb.d/01-meta-init.sql:ro
+    networks:
+      - onboard_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${META_PG_USER:-onboard_admin} -d ${META_PG_DB:-onboard_meta}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  it-onboarding-hub:
+    build:
+      context: ./onboarding-hub
+      dockerfile: Dockerfile
+    image: onboard-hub:1.0.0
+    container_name: it-onboarding-hub
+    restart: unless-stopped
+    depends_on:
+      onboard-meta-pg:
+        condition: service_healthy
+    environment:
+      PROJECT_VERSION: ${PROJECT_VERSION:-1.0.0}
+      TZ: ${TZ:-Asia/Manila}
+      CONNECTOR_MODE: ${CONNECTOR_MODE:-mock}
+      DEFAULT_IDP_PROVIDER: ${DEFAULT_IDP_PROVIDER:-google_workspace}
+      GOOGLE_WORKSPACE_DOMAIN: ${GOOGLE_WORKSPACE_DOMAIN:-company.local}
+      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
+      ENTRA_CLIENT_SECRET: ${ENTRA_CLIENT_SECRET:-}
+      SLACK_SCIM_TOKEN: ${SLACK_SCIM_TOKEN:-}
+      GITHUB_ORG: ${GITHUB_ORG:-company-eng}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      JIRA_BASE_URL: ${JIRA_BASE_URL:-}
+      JIRA_API_EMAIL: ${JIRA_API_EMAIL:-}
+      JIRA_API_TOKEN: ${JIRA_API_TOKEN:-}
+      META_PG_HOST: onboard-meta-pg
+      META_PG_PORT: "5432"
+      META_PG_DB: ${META_PG_DB:-onboard_meta}
+      META_PG_USER: ${META_PG_USER:-onboard_admin}
+      META_PG_PASSWORD: ${META_PG_PASSWORD:?META_PG_PASSWORD is required}
+      ONBOARD_API_TOKEN: ${ONBOARD_API_TOKEN:?ONBOARD_API_TOKEN is required}
+      ONBOARD_HMAC_SECRET: ${ONBOARD_HMAC_SECRET:?ONBOARD_HMAC_SECRET is required}
+      LAPTOP_SLA_HOURS: ${LAPTOP_SLA_HOURS:-48}
+      PROFILES_PATH: /app/config/role-profiles.json
+    ports:
+      - "127.0.0.1:${HUB_HOST_PORT:-8106}:8106"
+    volumes:
+      - ./config:/app/config:ro
+    networks:
+      - onboard_net
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8106/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  onboard-grafana:
+    image: grafana/grafana-oss:13.0.2
+    container_name: onboard-grafana
+    restart: unless-stopped
+    depends_on:
+      onboard-meta-pg:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/it-onboarding.json
+      META_PG_DB: ${META_PG_DB:-onboard_meta}
+      META_PG_USER: ${META_PG_USER:-onboard_admin}
+      META_PG_PASSWORD: ${META_PG_PASSWORD:?META_PG_PASSWORD is required}
+      TZ: ${TZ:-Asia/Manila}
+    ports:
+      - "127.0.0.1:${GRAFANA_HOST_PORT:-3008}:3000"
+    volumes:
+      - onboard_grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - onboard_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health | grep -q ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  onboard-n8n:
+    image: n8nio/n8n:latest
+    container_name: onboard-n8n
+    profiles: ["standalone"]
+    restart: unless-stopped
+    depends_on:
+      it-onboarding-hub:
+        condition: service_healthy
+    environment:
+      N8N_HOST: 127.0.0.1
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://127.0.0.1:${N8N_HOST_PORT:-5686}/
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?N8N_ENCRYPTION_KEY is required}
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      GENERIC_TIMEZONE: ${TZ:-Asia/Manila}
+      TZ: ${TZ:-Asia/Manila}
+      ONBOARD_API_TOKEN: ${ONBOARD_API_TOKEN:?ONBOARD_API_TOKEN is required}
+      ONBOARD_HMAC_SECRET: ${ONBOARD_HMAC_SECRET:?ONBOARD_HMAC_SECRET is required}
+    ports:
+      - "127.0.0.1:${N8N_HOST_PORT:-5686}:5678"
+    volumes:
+      - onboard_n8n_data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+    networks:
+      - onboard_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz | grep -q ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+networks:
+  onboard_net:
+    name: onboard_net
+    driver: bridge
+
+volumes:
+  onboard_pg_data:
+  onboard_grafana_data:
+  onboard_n8n_data:
