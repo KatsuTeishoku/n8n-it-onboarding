@@ -1,0 +1,17 @@
+apiVersion: 1
+datasources:
+  - name: Onboarding Metadata Postgres
+    uid: onboard-meta-pg-ds
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: onboard-meta-pg:5432
+    database: ${META_PG_DB}
+    user: ${META_PG_USER}
+    secureJsonData:
+      password: ${META_PG_PASSWORD}
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+    isDefault: true
+    editable: false
