@@ -1,0 +1,4 @@
+onboard-meta-pg	2.60%	34.35MiB / 15.63GiB
+it-onboarding-hub	0.21%	38.41MiB / 15.63GiB
+onboard-grafana	0.40%	174MiB / 15.63GiB
+onboard-n8n	0.11%	497.1MiB / 15.63GiB

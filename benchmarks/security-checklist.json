@@ -1,0 +1,61 @@
+{
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "SEC-01",
+      "title": ".env file restricted to owner (0600)",
+      "status": "PASS",
+      "detail": "mode=0o600"
+    },
+    {
+      "id": "SEC-02",
+      "title": "Zero 0.0.0.0 / wildcard host port bindings",
+      "status": "PASS",
+      "detail": "checked 4 containers"
+    },
+    {
+      "id": "SEC-03",
+      "title": "PostgreSQL 16 (onboard-meta-pg) has zero host ports",
+      "status": "PASS",
+      "detail": "ports=''"
+    },
+    {
+      "id": "SEC-04",
+      "title": "Hub API rejects missing X-Onboard-Token (401)",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "id": "SEC-05",
+      "title": "n8n WF-01 rejects invalid X-Onboard-Token (401)",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "id": "SEC-06",
+      "title": "HMAC Alert Sink rejects invalid X-Signature-256 (401)",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "id": "SEC-07",
+      "title": "HMAC Alert Sink accepts valid X-Signature-256 (200)",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "id": "SEC-08",
+      "title": "Strict validation blocks path traversal & unknown RBAC role (400)",
+      "status": "PASS",
+      "detail": "traversal=400, role=400"
+    },
+    {
+      "id": "SEC-09",
+      "title": "Control UI /api/ui/overview leaks zero secrets",
+      "status": "PASS",
+      "detail": "http=200, leaked=False"
+    }
+  ]
+}

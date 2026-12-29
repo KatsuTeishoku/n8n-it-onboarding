@@ -1,0 +1,56 @@
+{
+  "generated_at_utc": "2026-12-21T16:41:47.069025+00:00",
+  "onboarding_20_runs": {
+    "runs": 20,
+    "completed": 20,
+    "success_rate_pct": 100.0,
+    "accounts_provisioned": 100,
+    "google_workspace_runs": 10,
+    "entra_id_runs": 10,
+    "e2e_p50_ms": 49.35,
+    "e2e_p95_ms": 54.22,
+    "e2e_mean_ms": 48.73,
+    "core_p50_ms": 12.8,
+    "core_p95_ms": 16.12,
+    "throughput_runs_per_sec": 20.49
+  },
+  "idempotent_replays_10_runs": {
+    "runs": 10,
+    "replays_detected": 10,
+    "duplicate_accounts_created": 0,
+    "e2e_p50_ms": 42.0,
+    "e2e_p95_ms": 45.99
+  },
+  "fault_injection_selective_retry": {
+    "connectors_tested": 5,
+    "partial_failures_captured": 5,
+    "selective_retries_recovered": 5,
+    "zero_duplicate_skip_verified": 5,
+    "recovery_rate_pct": 100.0,
+    "retry_p50_ms": 43.06,
+    "retry_p95_ms": 46.55
+  },
+  "laptop_lifecycle": {
+    "transitions_attempted": 15,
+    "transitions_succeeded": 15,
+    "p50_ms": 39.58,
+    "p95_ms": 42.38
+  },
+  "watchdog": {
+    "outage_code_detected": 503,
+    "outage_detect_ms": 37.98,
+    "recovery_code_detected": 200,
+    "recovery_detect_ms": 34.69
+  },
+  "hmac_alerts_persisted": 56,
+  "footprint": {
+    "containers": {
+      "onboard-meta-pg": 34.35,
+      "it-onboarding-hub": 38.41,
+      "onboard-grafana": 174.0,
+      "onboard-n8n": 497.1
+    },
+    "standalone_total_ram_mib": 743.86,
+    "attach_mode_ram_mib": 246.76
+  }
+}
