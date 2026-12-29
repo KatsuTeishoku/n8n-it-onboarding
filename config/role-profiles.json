@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0.0",
+  "organization": "Acme Corp IT",
+  "default_idp": "google_workspace",
+  "roles": {
+    "engineering": {
+      "display_name": "Software Engineering",
+      "google_workspace": {
+        "org_unit_path": "/Engineering",
+        "groups": [
+          "all-staff@company.local",
+          "engineering@company.local",
+          "vpn-eng@company.local",
+          "sso-dev-tools@company.local"
+        ],
+        "license_sku": "Google-Apps-For-Business"
+      },
+      "entra_id": {
+        "department": "Engineering",
+        "security_groups": [
+          "SG-All-Staff",
+          "SG-Engineering",
+          "SG-VPN-Eng",
+          "SG-SSO-DevTools"
+        ],
+        "license_sku": "ENTERPRISEPACK"
+      },
+      "slack": {
+        "user_role": "member",
+        "channels": [
+          "#general",
+          "#announcements",
+          "#engineering",
+          "#pr-reviews",
+          "#incidents-readonly"
+        ]
+      },
+      "github": {
+        "org_role": "direct_member",
+        "teams": [
+          "engineering-all",
+          "backend-core",
+          "ci-read"
+        ]
+      },
+      "jira": {
+        "project_key": "ENG",
+        "project_role": "Developers",
+        "it_desk_project": "ITOPS",
+        "license_group": "jira-software-users"
+      },
+      "laptop_kit": {
+        "model": "ThinkPad X1 Carbon Gen 12 (32GB / 1TB NVMe)",
+        "os_image": "Ubuntu 24.04 LTS / Windows 11 Pro Dual-Ready",
+        "mdm_profile": "MDM-ENG-STRICT",
+        "disk_encryption": "BitLocker / LUKS2 AES-256",
+        "edr_agent": "CrowdStrike Falcon / Wazuh OSS",
+        "hardware_mfa": "YubiKey 5C NFC (x2)",
+        "sla_hours": 48
+      }
+    },
+    "devops": {
+      "display_name": "DevOps & Site Reliability",
+      "google_workspace": {
+        "org_unit_path": "/Engineering/SRE",
+        "groups": [
+          "all-staff@company.local",
+          "engineering@company.local",
+          "sre-oncall@company.local",
+          "cloud-ops-sso@company.local"
+        ],
+        "license_sku": "Google-Apps-Unlimited"
+      },
+      "entra_id": {
+        "department": "DevOps & SRE",
+        "security_groups": [
+          "SG-All-Staff",
+          "SG-Engineering",
+          "SG-SRE-OnCall",
+          "SG-CloudOps-PIM"
+        ],
+        "license_sku": "SPE_E5"
+      },
+      "slack": {
+        "user_role": "member",
+        "channels": [
+          "#general",
+          "#announcements",
+          "#engineering",
+          "#sre-oncall",
+          "#deployments",
+          "#sec-alerts"
+        ]
+      },
+      "github": {
+        "org_role": "direct_member",
+        "teams": [
+          "engineering-all",
+          "platform-sre",
+          "infra-terraform",
+          "release-maintainers"
+        ]
+      },
+      "jira": {
+        "project_key": "OPS",
+        "project_role": "Administrators",
+        "it_desk_project": "ITOPS",
+        "license_group": "jira-software-users"
+      },
+      "laptop_kit": {
+        "model": "MacBook Pro 14 M4 Pro (36GB / 1TB SSD)",
+        "os_image": "macOS 15 Enterprise Baseline",
+        "mdm_profile": "MDM-SRE-HARDENED",
+        "disk_encryption": "FileVault 2 + Escrow Key",
+        "edr_agent": "Wazuh OSS + osquery",
+        "hardware_mfa": "YubiKey 5C NFC (x2) + Hardware Token",
+        "sla_hours": 24
+      }
+    },
+    "product": {
+      "display_name": "Product Management",
+      "google_workspace": {
+        "org_unit_path": "/Product",
+        "groups": [
+          "all-staff@company.local",
+          "product@company.local",
+          "analytics-readers@company.local"
+        ],
+        "license_sku": "Google-Apps-For-Business"
+      },
+      "entra_id": {
+        "department": "Product",
+        "security_groups": [
+          "SG-All-Staff",
+          "SG-Product",
+          "SG-BI-Readers"
+        ],
+        "license_sku": "ENTERPRISEPACK"
+      },
+      "slack": {
+        "user_role": "member",
+        "channels": [
+          "#general",
+          "#announcements",
+          "#product",
+          "#roadmap",
+          "#customer-feedback"
+        ]
+      },
+      "github": {
+        "org_role": "direct_member",
+        "teams": [
+          "product-docs",
+          "issue-triage"
+        ]
+      },
+      "jira": {
+        "project_key": "PROD",
+        "project_role": "Product Managers",
+        "it_desk_project": "ITOPS",
+        "license_group": "jira-software-users"
+      },
+      "laptop_kit": {
+        "model": "MacBook Air 15 M3 (16GB / 512GB SSD)",
+        "os_image": "macOS 15 Standard Corporate",
+        "mdm_profile": "MDM-CORP-STANDARD",
+        "disk_encryption": "FileVault 2",
+        "edr_agent": "Wazuh OSS",
+        "hardware_mfa": "YubiKey 5C NFC (x1)",
+        "sla_hours": 48
+      }
+    },
+    "finance": {
+      "display_name": "Finance & Accounting",
+      "google_workspace": {
+        "org_unit_path": "/Finance",
+        "groups": [
+          "all-staff@company.local",
+          "finance@company.local",
+          "erp-sso@company.local",
+          "sox-audit@company.local"
+        ],
+        "license_sku": "Google-Apps-For-Business"
+      },
+      "entra_id": {
+        "department": "Finance",
+        "security_groups": [
+          "SG-All-Staff",
+          "SG-Finance",
+          "SG-ERP-SSO",
+          "SG-SOX-Compliance"
+        ],
+        "license_sku": "ENTERPRISEPACK"
+      },
+      "slack": {
+        "user_role": "member",
+        "channels": [
+          "#general",
+          "#announcements",
+          "#finance-ops",
+          "#procurement"
+        ]
+      },
+      "github": {
+        "org_role": "direct_member",
+        "teams": [
+          "finance-audit-readonly"
+        ]
+      },
+      "jira": {
+        "project_key": "FIN",
+        "project_role": "Approvers",
+        "it_desk_project": "ITOPS",
+        "license_group": "jira-servicedesk-users"
+      },
+      "laptop_kit": {
+        "model": "ThinkPad T14s Gen 5 (16GB / 512GB NVMe)",
+        "os_image": "Windows 11 Enterprise LTSC",
+        "mdm_profile": "MDM-FINANCE-DLP",
+        "disk_encryption": "BitLocker TPM 2.0 AES-256",
+        "edr_agent": "Wazuh OSS + DLP Agent",
+        "hardware_mfa": "YubiKey 5C NFC (x2)",
+        "sla_hours": 48
+      }
+    },
+    "support": {
+      "display_name": "Customer & IT Support",
+      "google_workspace": {
+        "org_unit_path": "/Support",
+        "groups": [
+          "all-staff@company.local",
+          "support@company.local",
+          "helpdesk-sso@company.local"
+        ],
+        "license_sku": "Google-Apps-For-Business"
+      },
+      "entra_id": {
+        "department": "Support",
+        "security_groups": [
+          "SG-All-Staff",
+          "SG-Support",
+          "SG-Helpdesk-Agents"
+        ],
+        "license_sku": "ENTERPRISEPACK"
+      },
+      "slack": {
+        "user_role": "member",
+        "channels": [
+          "#general",
+          "#announcements",
+          "#support-triage",
+          "#escalations"
+        ]
+      },
+      "github": {
+        "org_role": "direct_member",
+        "teams": [
+          "support-bug-reports"
+        ]
+      },
+      "jira": {
+        "project_key": "SUP",
+        "project_role": "Service Desk Team",
+        "it_desk_project": "ITOPS",
+        "license_group": "jira-servicedesk-users"
+      },
+      "laptop_kit": {
+        "model": "Lenovo IdeaPad Pro 5i (16GB / 512GB NVMe)",
+        "os_image": "Windows 11 Pro Corporate",
+        "mdm_profile": "MDM-SUPPORT-STANDARD",
+        "disk_encryption": "BitLocker AES-256",
+        "edr_agent": "Wazuh OSS",
+        "hardware_mfa": "YubiKey 5C NFC (x1)",
+        "sla_hours": 48
+      }
+    }
+  }
+}
