@@ -5,6 +5,7 @@ All notable changes to **Project 16 — n8n Employee IT Onboarding** are documen
 ## [1.0.0] - 2026-12-22
 
 ### Fixed (2026-12-23)
+- Redrew the architecture diagrams so text stays inside its boxes and connector lines no longer cut through them. The deck and PDF report use the corrected versions.
 - `bootstrap.sh` and `bootstrap.ps1` now wait for `/healthz/readiness`, so the import and owner setup no longer race the first n8n database migration.
 - Added `.gitattributes` so Windows clones keep LF line endings in the shell scripts.
 - The `bootstrap.ps1` changes are syntax-checked only, because PowerShell 7 is not installed on this PC.
