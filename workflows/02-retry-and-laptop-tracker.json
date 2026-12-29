@@ -1,0 +1,289 @@
+{
+  "id": "onboard-wf-02",
+  "name": "02 - Selective Retry & Laptop Setup Tracker",
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "w2-hook",
+      "name": "Retry & Laptop Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        80,
+        260
+      ],
+      "webhookId": "onboard-retry",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboard-retry",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "w2-auth",
+      "name": "Validate X-Onboard-Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        260
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json || {};\nconst headers = item.headers || {};\nconst expected = $env.ONBOARD_API_TOKEN || '';\nconst provided = headers['x-onboard-token'] || headers['X-Onboard-Token'] || '';\nlet diff = expected.length ^ provided.length;\nconst maxLen = Math.max(expected.length, provided.length);\nfor (let i = 0; i < maxLen; i++) {\n  diff |= (expected.charCodeAt(i) || 0) ^ (provided.charCodeAt(i) || 0);\n}\nconst authorized = Boolean(expected) && diff === 0;\nconst body = item.body || {};\nconst action = String(body.action || 'retry').toLowerCase();\nconst employee_id = String(body.employee_id || '').trim();\nconst status = String(body.status || '').trim().toLowerCase();\nreturn [{ json: { authorized, action, employee_id, status } }];"
+      }
+    },
+    {
+      "id": "w2-if",
+      "name": "Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        540,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "auth-ok",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "w2-401",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        460
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Unauthorized: missing or invalid X-Onboard-Token' }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "w2-route",
+      "name": "Laptop Status Update?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        780,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "is-laptop",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "laptop_status",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "w2-laptop",
+      "name": "Update Laptop Fulfillment Stage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.ONBOARD_HUB_URL || 'http://it-onboarding-hub:8106') + '/api/laptop/' + encodeURIComponent($json.employee_id) + '/status' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Onboard-Token",
+              "value": "={{ $env.ONBOARD_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: $json.status }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "w2-retry",
+      "name": "Selective Retry Failed Steps",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        280
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.ONBOARD_HUB_URL || 'http://it-onboarding-hub:8106') + '/api/onboard/' + encodeURIComponent($json.employee_id) + '/retry' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Onboard-Token",
+              "value": "={{ $env.ONBOARD_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 25000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "w2-resp",
+      "name": "Respond Action Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        190
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body || $json) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode || 200 }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Retry & Laptop Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate X-Onboard-Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate X-Onboard-Token": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Laptop Status Update?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401 Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Laptop Status Update?": {
+      "main": [
+        [
+          {
+            "node": "Update Laptop Fulfillment Stage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Selective Retry Failed Steps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Laptop Fulfillment Stage": {
+      "main": [
+        [
+          {
+            "node": "Respond Action Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selective Retry Failed Steps": {
+      "main": [
+        [
+          {
+            "node": "Respond Action Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

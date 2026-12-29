@@ -1,0 +1,197 @@
+{
+  "id": "onboard-wf-01",
+  "name": "01 - Employee IT Onboarding (5-System RBAC Provisioning)",
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "w1-hook",
+      "name": "HRIS New Hire Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        80,
+        240
+      ],
+      "webhookId": "onboard-hire",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboard-hire",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "w1-auth",
+      "name": "Validate X-Onboard-Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        240
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json || {};\nconst headers = item.headers || {};\nconst expected = $env.ONBOARD_API_TOKEN || '';\nconst provided = headers['x-onboard-token'] || headers['X-Onboard-Token'] || '';\nlet diff = expected.length ^ provided.length;\nconst maxLen = Math.max(expected.length, provided.length);\nfor (let i = 0; i < maxLen; i++) {\n  diff |= (expected.charCodeAt(i) || 0) ^ (provided.charCodeAt(i) || 0);\n}\nconst authorized = Boolean(expected) && diff === 0;\nreturn [{ json: { authorized, payload: item.body || {} } }];"
+      }
+    },
+    {
+      "id": "w1-if",
+      "name": "Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        540,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "auth-ok",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "w1-401",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        420
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Unauthorized: missing or invalid X-Onboard-Token' }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "w1-http",
+      "name": "Provision 5 Systems (IdP, Slack, GitHub, Jira, Laptop)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.ONBOARD_HUB_URL || 'http://it-onboarding-hub:8106') + '/api/onboard' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Onboard-Token",
+              "value": "={{ $env.ONBOARD_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "w1-resp",
+      "name": "Respond Onboarding Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1060,
+        160
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body || $json) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode || 200 }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "HRIS New Hire Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate X-Onboard-Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate X-Onboard-Token": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Provision 5 Systems (IdP, Slack, GitHub, Jira, Laptop)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401 Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Provision 5 Systems (IdP, Slack, GitHub, Jira, Laptop)": {
+      "main": [
+        [
+          {
+            "node": "Respond Onboarding Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

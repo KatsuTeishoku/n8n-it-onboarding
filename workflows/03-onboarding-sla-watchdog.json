@@ -1,0 +1,215 @@
+{
+  "id": "onboard-wf-03",
+  "name": "03 - Onboarding SLA, Partial Failure & Health Watchdog",
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "w3-sched",
+      "name": "Every 15 Minutes Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        140
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "w3-hook",
+      "name": "Webhook Watchdog Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        80,
+        340
+      ],
+      "webhookId": "onboard-watchdog",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboard-watchdog",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "w3-auth",
+      "name": "Validate X-Onboard-Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        240
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json || {};\nconst isWebhook = Boolean(item.headers);\nconst expected = $env.ONBOARD_API_TOKEN || '';\nconst provided = isWebhook ? (item.headers['x-onboard-token'] || item.headers['X-Onboard-Token'] || '') : expected;\nlet diff = expected.length ^ provided.length;\nconst maxLen = Math.max(expected.length, provided.length);\nfor (let i = 0; i < maxLen; i++) {\n  diff |= (expected.charCodeAt(i) || 0) ^ (provided.charCodeAt(i) || 0);\n}\nconst authorized = Boolean(expected) && diff === 0;\nreturn [{ json: { authorized, is_webhook: isWebhook } }];"
+      }
+    },
+    {
+      "id": "w3-if",
+      "name": "Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        540,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "auth-ok",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "w3-401",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        420
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Unauthorized: missing or invalid X-Onboard-Token' }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "w3-check",
+      "name": "Run Watchdog Health & SLA Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        160
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.ONBOARD_HUB_URL || 'http://it-onboarding-hub:8106') + '/api/watchdog/summary' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Onboard-Token",
+              "value": "={{ $env.ONBOARD_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "w3-resp",
+      "name": "Respond 200 Watchdog Status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        160
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes Schedule": {
+      "main": [
+        [
+          {
+            "node": "Validate X-Onboard-Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Watchdog Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate X-Onboard-Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate X-Onboard-Token": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Run Watchdog Health & SLA Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401 Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Watchdog Health & SLA Check": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Watchdog Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
