@@ -1,0 +1,21 @@
+[verify.sh] Running 18 live verification checks for Project 16 (n8n Employee IT Onboarding)...
+  [PASS] 01. Core containers running (pg, hub, grafana, n8n)
+  [PASS] 02. Postgres onboard-meta-pg has zero host port bindings
+  [PASS] 03. Hub /health returns 200 OK with Postgres connected
+  [PASS] 04. Control UI at / serves Enterprise Onboarding HTML
+  [PASS] 05. Grafana /api/health OK and onboard-overview dashboard provisioned
+  [PASS] 06. Hub /api/profiles rejects missing X-Onboard-Token with HTTP 401
+  [PASS] 07. n8n WF-01 /webhook/onboard-hire rejects missing token with HTTP 401
+  [PASS] 08. WF-01 rejects invalid role/email payload with HTTP 400
+  [PASS] 09. Hub rejects path-traversal employee_id with HTTP 400
+  [PASS] 10. HMAC Alert Sink rejects invalid X-Signature-256 with HTTP 401
+  [PASS] 11. HMAC Alert Sink accepts valid X-Signature-256 with HTTP 200
+  [PASS] 12. WF-01 provisions all 5 systems for Google Workspace (status=completed)
+  [PASS] 13. WF-01 provisions all 5 systems for Entra ID (status=completed)
+  [PASS] 14. Idempotent replay returns idempotent_replay=true with 0 duplicates
+  [PASS] 15. Fault injection records partial_failed with github in failed_steps
+  [PASS] 16. WF-02 selective retry recovers ONLY github and promotes to completed
+  [PASS] 17. WF-02 laptop lifecycle queued -> imaging -> shipped -> delivered
+  [PASS] 18. WF-03 Watchdog detects HTTP 503 outage and 200 recovery
+------------------------------------------------------------
+verify.sh summary: PASS=18 FAIL=0 (total=18)

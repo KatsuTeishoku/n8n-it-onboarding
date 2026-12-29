@@ -1,0 +1,12 @@
+[verify.ps1] Running 9 PowerShell 7 checks for Project 16...
+  [PASS] 01. Hub /health reports ok and postgres connected
+  [PASS] 02. Control UI returns Enterprise Provisioning HTML
+  [PASS] 03. Grafana onboard-overview dashboard is provisioned
+  [PASS] 04. Hub rejects unauthenticated /api/profiles with 401
+  [PASS] 05. Hub returns 5 RBAC role profiles with valid token
+  [PASS] 06. WF-01 provisions 5 systems via PowerShell 7 webhook call
+  [PASS] 07. WF-01 idempotent replay returns idempotent_replay=true
+  [PASS] 08. WF-02 advances laptop task status to imaging
+  [PASS] 09. WF-03 Watchdog returns healthy status with Postgres ok
+------------------------------------------------------------
+verify.ps1 summary: PASS=9 FAIL=0 (total=9)
